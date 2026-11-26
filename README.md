@@ -249,7 +249,8 @@ forecast ([results/desk/weekly_update.md](results/desk/weekly_update.md)).
 
 **Paper trading journal** (`python -m wxpower.paper`, [journal](journal/README.md)): from 26 November 2026 a rule
 with a daily loss limit records its limits before the day-ahead auction and is settled afterwards. It is a
-simulation: no orders and no money.
+simulation: no orders and no money. The scheduled workflow writes it daily once the two netztransparenz credentials are
+stored as repository secrets; `scripts/paper_daily.ps1` does the same on a local machine.
 
 **Limits of v0.5.** One year and a half of data, one weather source pair, a price-taking position of 10 MW against
 an index that cannot be dealt at, thresholds and checks chosen on this data; not an operating trading process.
