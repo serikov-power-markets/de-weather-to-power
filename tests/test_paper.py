@@ -1,0 +1,55 @@
+import json
+
+import numpy as np
+import pandas as pd
+
+from wxpower import paper
+
+
+def decision():
+    q = pd.DataFrame({"q10": [40.0] * 6, "q50": [60.0] * 6, "q90": [100.0] * 6},
+                     index=[f"{a:02d}-{b:02d}" for a, b in paper.BLOCKS])
+    return {"delivery_date": "2026-01-02", "late": False, "orders": paper.orders(q, 2.0),
+            "risk": {"mw_per_block": 2.0}, "created_at": "2026-01-01T08:00:00+01:00"}
+
+
+def test_orders_sit_half_way_to_the_band_edges():
+    o = decision()["orders"][0]
+    assert o["sell_if_at_least"] == 80.0 and o["buy_if_at_most"] == 50.0
+
+
+def test_execution_and_profit():
+    da = [90.0, 45.0, 60.0, 80.0, 50.0, 120.0]
+    intraday = [70.0, 55.0, 90.0, 90.0, 40.0, 150.0]
+    s = paper.fill(decision(), da, intraday)
+    assert [b["side"] for b in s["blocks"]] == [1, -1, 0, 1, -1, 1]
+    # 2 MW x 4 h = 8 MWh per block, half spread 1 EUR
+    expected = [20 * 8 - 8, 10 * 8 - 8, 0, -10 * 8 - 8, -10 * 8 - 8, -30 * 8 - 8]
+    assert [b["pnl_eur"] for b in s["blocks"]] == expected
+    assert s["pnl_eur"] == sum(expected) and s["blocks_traded"] == 5
+
+
+def test_volume_respects_the_daily_limit():
+    index = pd.date_range("2025-01-01", periods=24 * 300, freq="h", tz="UTC")
+    spread = pd.Series(np.random.default_rng(1).normal(0, 40, len(index)), index=index)
+    mw, loss = paper.volume(spread, limit=3000)
+    assert 0 < mw <= paper.MAX_MW and mw * loss <= 3000 + 1e-6
+    assert paper.volume(spread * 0, limit=1e9)[0] == paper.MAX_MW
+
+
+def test_drawdown_and_review_ignore_late_decisions(tmp_path):
+    for day, pnl, late in (("2026-01-02", 500.0, False), ("2026-01-03", -800.0, False), ("2026-01-04", 9000.0, True)):
+        d = {**decision(), "delivery_date": day, "late": late}
+        s = paper.fill(d, [60.0] * 6, [60.0] * 6)
+        s["pnl_eur"] = pnl
+        (tmp_path / f"{day}.json").write_text(json.dumps({"decision": d, "sha256": paper.digest(d), "settlement": s}))
+    assert paper.drawdown(paper.entries(tmp_path)) == 800.0
+    text = paper.review(tmp_path)
+    assert "late, not counted" in text and "Settled days: 2." in text
+
+
+def test_a_changed_decision_is_detected():
+    d = decision()
+    h = paper.digest(d)
+    d["orders"][0]["mw"] = 9.0
+    assert paper.digest(d) != h
