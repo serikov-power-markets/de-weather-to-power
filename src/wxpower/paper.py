@@ -293,8 +293,12 @@ def settle(folder: Path = JOURNAL) -> list[str]:
         result = fill(entry["decision"], blocks["da"], blocks["id"])
         actual = series["onshore"] + series["offshore"] + series["solar"]
         if actual.notna().all():
-            own, _ = own_forecast(day)
-            result["wind_solar_error_gw"] = round(float((own.reindex(hours) - actual).mean() / 1000), 2)
+            try:
+                own, _ = own_forecast(day)
+            except RuntimeError:        # a store without this day (for example a new runner) must not stop the journal
+                pass
+            else:
+                result["wind_solar_error_gw"] = round(float((own.reindex(hours) - actual).mean() / 1000), 2)
         entry["settlement"] = result
         path.write_text(json.dumps(entry, indent=2), encoding="utf-8")
         done.append(day)

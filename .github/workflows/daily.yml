@@ -51,7 +51,7 @@ jobs:
           NTP_CLIENT_SECRET: ${{ secrets.NTP_CLIENT_SECRET }}
         run: |
           if [ -z "$NTP_CLIENT_ID" ]; then echo "no credentials: journal skipped"; exit 0; fi
-          python -m wxpower.paper settle
+          python -m wxpower.paper settle || echo "::warning::settlement failed, it is tried again tomorrow"
           python -m wxpower.paper decide || echo "::warning::no paper decision recorded today"
           python -m wxpower.paper review > /dev/null
           git config user.name "github-actions"
