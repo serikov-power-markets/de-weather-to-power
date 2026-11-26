@@ -1,0 +1,55 @@
+name: daily forecast
+
+# Day-ahead run every morning. The data cache, the models and the store are carried between runs in the
+# Actions cache; the first run downloads the history (about one hour, API rate limits).
+on:
+  schedule:
+    - cron: "17 8 * * *"
+  workflow_dispatch:
+
+concurrency: daily-forecast
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -e .
+      - name: Restore data, models and store
+        uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: forecast-data-${{ github.run_id }}
+          restore-keys: forecast-data-
+      - name: Download the history if the cache is empty
+        run: test -f data/raw/capacity_energy_charts.json || python scripts/download.py
+      - name: Forecast tomorrow
+        id: forecast
+        run: |
+          set +e
+          wxpower daily --live
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" -ge 3 ]; then exit "$code"; fi
+      - name: Warn if the run was degraded
+        if: steps.forecast.outputs.code == '2'
+        run: echo "::warning::forecast published with a fallback, see the report"
+      - name: Save data, models and store
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data
+          key: forecast-data-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forecast-${{ github.run_id }}
+          path: |
+            data/ops/reports
+            data/ops/parquet

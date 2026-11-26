@@ -1,4 +1,4 @@
-# From weather forecasts to power: day-ahead wind and solar generation in Germany (v0.3)
+# From weather forecasts to power: day-ahead wind and solar generation in Germany (v0.4)
 
 [![tests](https://github.com/serikov-power-markets/de-weather-to-power/actions/workflows/tests.yml/badge.svg)](https://github.com/serikov-power-markets/de-weather-to-power/actions/workflows/tests.yml)
 
@@ -122,6 +122,55 @@ Full tables: [results/tables/aifs.md](results/tables/aifs.md). With hourly AIFS 
 - Curtailment is anticipated only through weather and calendar features, without a price forecast; the negative-price hours remain the largest source of error.
 - Point forecasts only; no probabilistic forecasts, intraday updates or plant-level data.
 - The imbalance cost assumes a price-taking portfolio with the national profile that keeps its whole error until settlement. A real portfolio has its own, partly diversified errors, trades intraday and pays balancing-group fees; reBAP is averaged from quarter hours to hours. Deliberately skewing the bid to profit from expected imbalance prices is not allowed for German balance groups and is not modelled.
+
+## v0.4: the research model as a daily forecasting job
+
+`src/wxpower/ops/` runs the two-model ensemble of v0.1 as a job that a team could operate: one command per day,
+checked inputs, a fallback when a source fails, a store that keeps every run, and reports. Installed with
+`pip install -e .`, it provides the `wxpower` command.
+
+```bash
+wxpower daily --live                      # tomorrow: refresh actuals and weather, check, forecast, store, report
+wxpower backtest --start 2026-07-01 --end 2026-09-30     # replay the daily job on cached data
+wxpower report --start 2026-09-01 --end 2026-09-30       # Markdown summary and Excel workbook with formulas
+wxpower sql "SELECT * FROM daily_kpi ORDER BY delivery_date DESC LIMIT 6"
+pip install -e ".[stream]" && wxpower publish && wxpower consume    # with a Kafka broker on localhost:9092
+```
+
+| Part | What it does |
+|---|---|
+| Data contracts (`contracts.py`) | Required variables, units and ranges, UTC hourly index without gaps or duplicates; German delivery days with 23, 24 or 25 hours |
+| Quality checks (`quality.py`) | Inputs: share of missing values, physical ranges, stuck wind feed, age of the actuals. Output: within 0 and capacity (blocks), hourly ramp and distance to the TSO forecast (warn) |
+| Fallbacks (`pipeline.py`) | `ok`: ICON and ECMWF; `degraded`: ICON models only; `fallback`: generation of the same hour two days earlier; `rejected`: nothing published. The status is stored and sets the exit code |
+| Model registry (`registry.py`) | One model set per month, trained on the 365 days known before the month; manifest with period, rows, input hash and code version |
+| Store (`store.py`) | DuckDB tables for runs, forecasts, checks and actuals; nothing is overwritten; views `latest_forecast`, `forecast_errors`, `daily_kpi`; Parquet export |
+| Events (`stream.py`) | Optional: publishes a run to a Kafka topic (one event per hour and technology) and consumes it into a second store; idempotent, newest run wins, offsets committed after the database |
+| Operation | `Dockerfile`; GitHub Actions workflows that run the tests, build the image and run the job every morning |
+
+**Replay, July to September 2026** (92 daily runs, all `ok`, [results/tables/operations.md](results/tables/operations.md)).
+The job reproduces the research code: hourly forecasts correlate at 0.99 to 1.00, and for August and September the mean
+absolute errors are 1,340 MW (research 1,378) for onshore wind, 641 (654) for offshore wind and 896 (920) for solar,
+against 1,163, 608 and 730 for the TSO forecast. The job trains each month only on data known before it starts and
+takes the level correction from its own stored forecasts.
+
+**What the fallbacks cost** (September 2026 with the weather of the delivery day removed,
+[results/tables/fault_drill.md](results/tables/fault_drill.md)):
+
+| Inputs | Onshore MAE, MW | Offshore | Solar |
+|---|---|---|---|
+| Healthy | 1,396 | 777 | 867 |
+| ECMWF missing (ICON only) | 1,750 | 843 | 950 |
+| No weather (persistence) | 10,292 | 1,522 | 2,924 |
+
+Losing one weather model costs 25% accuracy for onshore wind and about 10% for offshore wind and solar; losing both
+makes the onshore forecast unusable, so that status needs a person, not only a log line.
+
+**Limits.** The replay uses forecasts issued about 24 hours ahead from the cached archive; the live job uses the
+latest run of the forecast API, whose lead time is shorter, and its accuracy has not been measured over a period.
+The scheduled workflow starts only once it is on GitHub, and it has not run in production. The Docker image is built
+in continuous integration. Event streaming was tried against a single local broker only (Kafka 4.3.2, one node):
+three publications of a day (216 events) and one malformed message left 72 rows from the newest run and one
+rejected message in the second store, and a second run of the same consumer group read nothing.
 
 ## Run it
 

@@ -17,3 +17,15 @@ jobs:
         run: pip install -e ".[test]"
       - name: Run tests (offline, synthetic data)
         run: pytest -q
+
+  image:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the container image
+        run: docker build -t wxpower .
+      - name: Smoke test the command line and an empty store
+        run: |
+          docker run --rm wxpower --help
+          docker run --rm wxpower sql "SELECT count(*) AS runs FROM runs"
