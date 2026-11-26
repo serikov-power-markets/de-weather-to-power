@@ -1,0 +1,3 @@
+sample,slope_eur_mwh_per_gw,t_hac,correlation,hours
+selection,-1.6748,-2.445,-0.034284,9503
+test,-1.2029,-1.5805,-0.032511,6551

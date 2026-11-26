@@ -1,0 +1,13 @@
+tech,forecast,hours,mae_mw,nmae_pct,bias_mw,mean_generation_mw,dm_p_against_tso
+onshore,TSO (Energinet),13771,252.29,6.4618,-194.97,1177.8,
+onshore,"TSO, level corrected",13771,183.38,4.7092,-1.8192,1177.8,1.0891e-10
+onshore,own (ICON+ECMWF),13771,199.33,5.1209,7.3593,1177.8,1.8554e-07
+onshore,combination,13771,172.34,4.4268,11.976,1177.8,2.3204e-13
+offshore,TSO (Energinet),13681,383.49,13.871,-187.54,1158.8,
+offshore,"TSO, level corrected",13681,302.06,10.991,-3.2155,1158.8,2.4575e-07
+offshore,own (ICON+ECMWF),13681,217.1,7.9079,6.2246,1158.8,0
+offshore,combination,13681,220.56,8.0356,4.757,1158.8,0
+solar,TSO (Energinet),13037,138.81,4.1673,-34.936,677.54,
+solar,"TSO, level corrected",13037,128.89,3.8293,2.3699,677.54,0.092685
+solar,own (ICON+ECMWF),13037,117.61,3.455,9.9119,677.54,0.00022393
+solar,combination,13037,107.42,3.1757,15.549,677.54,1.7109e-09

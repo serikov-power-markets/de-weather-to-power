@@ -1,0 +1,76 @@
+regime,provider,hours,mae,bias,tech
+all hours,TSO,13894,1185.4,56.516,onshore
+all hours,linear (ICON+ECMWF),13894,1441.1,34.422,onshore
+all hours,boosting (ICON+ECMWF),13894,1340.7,18.439,onshore
+all hours,neural net (ICON+ECMWF),13894,1570.2,27.719,onshore
+all hours,ICON only,13894,1534.8,16.024,onshore
+low generation (bottom 20%),TSO,2779,536.2,234.47,onshore
+low generation (bottom 20%),linear (ICON+ECMWF),2779,829.23,679.56,onshore
+low generation (bottom 20%),boosting (ICON+ECMWF),2779,638.27,333.84,onshore
+low generation (bottom 20%),neural net (ICON+ECMWF),2779,773.16,347.15,onshore
+low generation (bottom 20%),ICON only,2779,792,562.75,onshore
+high generation (top 20%),TSO,2779,1832.3,-140.83,onshore
+high generation (top 20%),linear (ICON+ECMWF),2779,2067,-300,onshore
+high generation (top 20%),boosting (ICON+ECMWF),2779,1972.9,-402.37,onshore
+high generation (top 20%),neural net (ICON+ECMWF),2779,2193.3,-349.75,onshore
+high generation (top 20%),ICON only,2779,2232,-599.81,onshore
+ramps (top 10% of 3 h changes),TSO,1390,1904.5,-93.58,onshore
+ramps (top 10% of 3 h changes),linear (ICON+ECMWF),1390,2240.6,-171.59,onshore
+ramps (top 10% of 3 h changes),boosting (ICON+ECMWF),1390,1917.1,-118.3,onshore
+ramps (top 10% of 3 h changes),neural net (ICON+ECMWF),1390,2275.7,-81.894,onshore
+ramps (top 10% of 3 h changes),ICON only,1390,2328,-150.18,onshore
+negative prices,TSO,1019,1967.2,1416.6,onshore
+negative prices,linear (ICON+ECMWF),1019,2972.3,2601.7,onshore
+negative prices,boosting (ICON+ECMWF),1019,2220.3,1617.5,onshore
+negative prices,neural net (ICON+ECMWF),1019,2522,1597.2,onshore
+negative prices,ICON only,1019,2575.1,1950.8,onshore
+all hours,TSO,13894,529.93,-93.949,offshore
+all hours,linear (ICON+ECMWF),13894,642.25,44.007,offshore
+all hours,boosting (ICON+ECMWF),13894,625.18,34.451,offshore
+all hours,neural net (ICON+ECMWF),13894,720.99,40.227,offshore
+all hours,ICON only,13894,678.26,38.371,offshore
+low generation (bottom 20%),TSO,2779,242.1,151.18,offshore
+low generation (bottom 20%),linear (ICON+ECMWF),2779,357.08,297.01,offshore
+low generation (bottom 20%),boosting (ICON+ECMWF),2779,295.14,215.24,offshore
+low generation (bottom 20%),neural net (ICON+ECMWF),2779,346.02,231.64,offshore
+low generation (bottom 20%),ICON only,2779,375.42,328.21,offshore
+high generation (top 20%),TSO,2779,749.17,-645.85,offshore
+high generation (top 20%),linear (ICON+ECMWF),2779,790.16,-563.35,offshore
+high generation (top 20%),boosting (ICON+ECMWF),2779,848.7,-525.89,offshore
+high generation (top 20%),neural net (ICON+ECMWF),2779,916.39,-480.7,offshore
+high generation (top 20%),ICON only,2779,901.96,-642.02,offshore
+ramps (top 10% of 3 h changes),TSO,1390,828.12,-77.509,offshore
+ramps (top 10% of 3 h changes),linear (ICON+ECMWF),1390,1027.4,149.09,offshore
+ramps (top 10% of 3 h changes),boosting (ICON+ECMWF),1390,907.25,6.8489,offshore
+ramps (top 10% of 3 h changes),neural net (ICON+ECMWF),1390,1027.4,-4.1492,offshore
+ramps (top 10% of 3 h changes),ICON only,1390,991.73,48.261,offshore
+negative prices,TSO,1019,724.86,266.66,offshore
+negative prices,linear (ICON+ECMWF),1019,1294.5,1198.4,offshore
+negative prices,boosting (ICON+ECMWF),1019,842.04,324.09,offshore
+negative prices,neural net (ICON+ECMWF),1019,929.37,258.92,offshore
+negative prices,ICON only,1019,966.18,647.2,offshore
+all hours,TSO,13894,724.08,-108.08,solar
+all hours,linear (ICON+ECMWF),13894,1030.8,-65.233,solar
+all hours,boosting (ICON+ECMWF),13894,767.62,-10.994,solar
+all hours,neural net (ICON+ECMWF),13894,925.42,-18.759,solar
+all hours,ICON only,13894,863.73,-44.32,solar
+low generation (bottom 20%),TSO,2783,6.5293,-6.3152,solar
+low generation (bottom 20%),linear (ICON+ECMWF),2783,6.4833,-6.4833,solar
+low generation (bottom 20%),boosting (ICON+ECMWF),2783,12.421,2.2348,solar
+low generation (bottom 20%),neural net (ICON+ECMWF),2783,26.982,16.233,solar
+low generation (bottom 20%),ICON only,2783,17.153,7.1536,solar
+high generation (top 20%),TSO,2779,2005.2,-762.99,solar
+high generation (top 20%),linear (ICON+ECMWF),2779,2615.4,-1461.2,solar
+high generation (top 20%),boosting (ICON+ECMWF),2779,1976.3,-268.89,solar
+high generation (top 20%),neural net (ICON+ECMWF),2779,2238.8,-186,solar
+high generation (top 20%),ICON only,2779,2192.2,-729.04,solar
+ramps (top 10% of 3 h changes),TSO,1390,1299.5,-882.39,solar
+ramps (top 10% of 3 h changes),linear (ICON+ECMWF),1390,2050.7,-701.49,solar
+ramps (top 10% of 3 h changes),boosting (ICON+ECMWF),1390,1182.2,-364.44,solar
+ramps (top 10% of 3 h changes),neural net (ICON+ECMWF),1390,1340,-411.61,solar
+ramps (top 10% of 3 h changes),ICON only,1390,1412.1,-493.34,solar
+negative prices,TSO,1019,1796.2,306.68,solar
+negative prices,linear (ICON+ECMWF),1019,2104.6,393.93,solar
+negative prices,boosting (ICON+ECMWF),1019,1888.4,719.56,solar
+negative prices,neural net (ICON+ECMWF),1019,2094.8,566.22,solar
+negative prices,ICON only,1019,1998.2,561.77,solar

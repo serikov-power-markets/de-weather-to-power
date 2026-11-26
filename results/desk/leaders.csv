@@ -1,0 +1,12 @@
+leader,share_of_days,tech
+TSO,0.83592,onshore
+boosting (ICON+ECMWF),0.12435,onshore
+linear (ICON+ECMWF),0.039724,onshore
+TSO,0.93092,offshore
+linear (ICON+ECMWF),0.055268,offshore
+boosting (ICON+ECMWF),0.013817,offshore
+TSO,0.63558,solar
+boosting (ICON+ECMWF),0.24352,solar
+ICON only,0.074266,solar
+linear (ICON+ECMWF),0.032815,solar
+neural net (ICON+ECMWF),0.013817,solar

@@ -37,6 +37,12 @@ jobs:
           code=$?
           echo "code=$code" >> "$GITHUB_OUTPUT"
           if [ "$code" -ge 3 ]; then exit "$code"; fi
+      - name: Weekly update for the users of the forecast (Mondays)
+        if: always()
+        run: |
+          if [ "$(date -u +%u)" = "1" ]; then
+            wxpower report --start "$(date -u -d '28 days ago' +%F)" --end "$(date -u -d '2 days ago' +%F)"
+          fi
       - name: Warn if the run was degraded
         if: steps.forecast.outputs.code == '2'
         run: echo "::warning::forecast published with a fallback, see the report"

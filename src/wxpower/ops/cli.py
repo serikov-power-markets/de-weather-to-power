@@ -119,6 +119,9 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(res, default=str, indent=2))
         if args.command == "daily":
             start = (pd.Timestamp(day) - pd.Timedelta(days=30)).strftime("%Y-%m-%d")
+            # live scoring: earlier published forecasts against the actuals that have arrived since
+            scored = pipe.score(start, (pd.Timestamp(day) - pd.Timedelta(days=2)).strftime("%Y-%m-%d"))
+            print(f"scored: {scored} actual values stored")
             report = work / "reports" / f"daily_{day}.md"
             report.parent.mkdir(parents=True, exist_ok=True)
             report.write_text(summary_markdown(store, start, day), encoding="utf-8")

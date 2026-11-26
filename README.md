@@ -1,4 +1,4 @@
-# From weather forecasts to power: day-ahead wind and solar generation in Germany (v0.4)
+# From weather forecasts to power: day-ahead wind and solar generation in Germany (v0.5)
 
 [![tests](https://github.com/serikov-power-markets/de-weather-to-power/actions/workflows/tests.yml/badge.svg)](https://github.com/serikov-power-markets/de-weather-to-power/actions/workflows/tests.yml)
 
@@ -172,6 +172,93 @@ in continuous integration. Event streaming was tried against a single local brok
 three publications of a day (216 events) and one malformed message left 72 rows from the newest run and one
 rejected message in the second store, and a second run of the same consumer group read nothing.
 
+## v0.5: the desk around the forecast
+
+`src/wxpower/desk/` treats the forecasts as a desk would treat the offers of providers: benchmark them, combine
+them, handle their failures, test whether they carry money and repeat the exercise for a second market. The TSO
+forecast and the models of this repository stand in for external providers. Evaluation 1 March 2025 to
+30 September 2026 (13,894 hours), every combination uses only errors published before the forecast is made.
+
+**Providers** (nMAE, % of installed capacity; [results/desk](results/desk)):
+
+| Provider | Onshore | Offshore | Solar |
+|---|---|---|---|
+| TSO | **1.75** | **5.38** | **0.68** |
+| Gradient boosting, ICON + ECMWF | 1.98 | 6.37 | 0.72 |
+| Linear, ICON + ECMWF | 2.13 | 6.53 | 0.96 |
+| ICON only | 2.27 | 6.90 | 0.81 |
+| Neural network, ICON + ECMWF | 2.32 | 7.34 | 0.87 |
+
+The TSO ranks first in 84% (onshore), 95% (offshore) and 63% (solar) of the 19 months. In fast onshore ramps the boosting
+model is level with it (1,917 against 1,905 MW MAE). In negative-price hours every provider overestimates onshore
+wind by more than 1.4 GW (curtailment).
+
+![Providers by month](results/figures/fig8_providers_monthly.png)
+
+**Meta-forecasts**, MAE reduction against the TSO (Diebold-Mariano p):
+
+| Combination | Onshore | Offshore | Solar |
+|---|---|---|---|
+| Non-negative regression on the last 90 days | **+2.3% (0.013)** | **+3.8% (0.007)** | **+10.3% (<0.001)** |
+| Online exponential weighting | -0.1% (0.91) | +0.9% (0.40) | +3.8% (0.040) |
+| Equal weights | -4.4% | -6.3% | 0.0% |
+
+The TSO forecast is published in the evening, after the day-ahead auction: combinations that include it are of use
+for intraday trading and operations, not for the auction.
+
+**Statistical post-processing** of the online combination (quantile boosting of its residual) made the point
+forecast worse (onshore MAE 1,240 against 1,201 MW) and its 10-90% band covered only 66-70% of hours. A conformal
+correction from the recent published errors brings coverage to 79-80%.
+
+**Operational incidents** (200 days per fault type, one faulty provider, checks that use only what is known on
+arrival). Missing, repeated and frozen feeds are found in 93-100% of cases, wrong scaling in 35-88%; real days are
+flagged in at most 1% of cases. Dropping a faulty boosting forecast recovers almost the whole loss (stale onshore
+feed: MAE of the equal combination 1,956 MW with it, 1,283 with the checks, 1,271 without the fault). Dropping the
+best provider for a few missing hours made things worse than using it (1,343 against 1,287 MW), so the rule keeps
+the hours that did arrive (1,282); this second rule was added after the first results.
+
+**Does it carry money? No evidence that it does.** A day-ahead position from price-dependent limits around a price
+implied by the own forecast, closed at the intraday index ID-AEP: the threshold chosen on March to December 2025
+loses 227,000 EUR on January to September 2026 (10 MW, -9.1 EUR/MWh, annualised daily Sharpe -3.1, half spread of
+1 EUR). The same positions shifted by whole weeks did better in 94% of cases, and every threshold lost money in
+both periods. A constant buy position earned 232,000 EUR, but 97% of it on ten days. After the auction, the gap
+between the own and the TSO forecast explains little of the intraday move (-1.2 EUR/MWh per GW, t = -1.6 in the
+test period). The price model behind the positions has a mean error of 17.5 EUR/MWh, which is not enough.
+
+![Trading test](results/figures/fig9_trading_test.png)
+
+**A second portfolio: Denmark** (DK1 and DK2 together; ENTSO-E actuals and day-ahead forecasts, weather at 14
+points, March 2025 to September 2026). MAE in MW:
+
+| | Onshore | Offshore | Solar |
+|---|---|---|---|
+| Published day-ahead forecast | 252 | 383 | 139 |
+| The same with a 30-day level correction | 183 | 302 | 129 |
+| Own forecast (ICON + ECMWF) | 199 | **217** | 118 |
+| Combination | **172** | 221 | **107** |
+
+The published Danish forecast lies persistently below the published actuals (2025 and 2026, onshore by about
+190-200 MW, offshore by 160-220 MW), so the raw comparison overstates the own model. After the level correction the
+published onshore forecast is better than the own one; offshore the own forecast stays far ahead, which may reflect
+differences in what the two published series cover and should not be read as skill alone. Installed capacity is
+approximated by the highest output of the preceding 90 days.
+
+**Routine.** `wxpower daily --live` now also scores earlier published forecasts against the actuals that arrived, a
+Monday step writes the four-week report, and `python -m wxpower.desk.run weekly` writes the update for users of the
+forecast ([results/desk/weekly_update.md](results/desk/weekly_update.md)).
+
+**Paper trading journal** (`python -m wxpower.paper`, [journal](journal/README.md)): from 26 November 2026 a rule
+with a daily loss limit records its limits before the day-ahead auction and is settled afterwards. It is a
+simulation: no orders and no money.
+
+**Limits of v0.5.** One year and a half of data, one weather source pair, a price-taking position of 10 MW against
+an index that cannot be dealt at, thresholds and checks chosen on this data; not an operating trading process.
+
+```bash
+python -m wxpower.desk.download_dk       # ENTSO-E token in ENTSOE_TOKEN or ~/.entsoe_token
+python -m wxpower.desk.run               # benchmark, incidents, trading test, Denmark, weekly update
+```
+
 ## Run it
 
 ```bash
@@ -180,7 +267,7 @@ python scripts/download.py     # SMARD, Energy-Charts and Open-Meteo data, cache
 python -m wxpower.run          # rolling forecasts and evaluation (about 30 minutes), writes results/
 python -m wxpower.imbalance_run  # v0.2 imbalance costs; first run downloads reBAP and ID-AEP (set NTP_CLIENT_ID, NTP_CLIENT_SECRET)
 python -m wxpower.aifs_run     # v0.3 AIFS vs IFS vs ICON (about 30 minutes)
-pytest -q                      # 19 tests on synthetic data, no download needed
+pytest -q                      # tests on synthetic data, no download needed
 ```
 
 ## Data licences

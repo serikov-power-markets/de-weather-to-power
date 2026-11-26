@@ -1,0 +1,16 @@
+index,share_of_real_days_flagged,tech
+TSO,0.0047923,onshore
+linear (ICON+ECMWF),0.0031949,onshore
+boosting (ICON+ECMWF),0.0031949,onshore
+neural net (ICON+ECMWF),0.0031949,onshore
+ICON only,0,onshore
+TSO,0.0015974,offshore
+linear (ICON+ECMWF),0.0079872,offshore
+boosting (ICON+ECMWF),0,offshore
+neural net (ICON+ECMWF),0,offshore
+ICON only,0.0031949,offshore
+TSO,0.0047923,solar
+linear (ICON+ECMWF),0.0095847,solar
+boosting (ICON+ECMWF),0.0015974,solar
+neural net (ICON+ECMWF),0.0095847,solar
+ICON only,0.0063898,solar

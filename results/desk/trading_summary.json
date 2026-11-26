@@ -1,0 +1,9 @@
+{
+  "chosen_threshold_eur": 20.0,
+  "test_start": "2026-01-01",
+  "mae_fair_value": 17.536365285438134,
+  "placebo_runs": 36,
+  "placebo_mean_eur": -116208.2201388889,
+  "placebo_p95_eur": -3223.950000000007,
+  "placebo_share_at_or_above": 0.9444444444444444
+}

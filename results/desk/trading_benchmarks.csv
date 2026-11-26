@@ -1,0 +1,3 @@
+strategy,pnl_eur,traded_mwh,eur_per_mwh,share_of_hours_traded,hit_rate,daily_sharpe_annualised,max_drawdown_eur,worst_day_eur,best_10_days_share
+always sell day-ahead,-3.6304e+05,65510,-5.5418,1,0.50145,-3.7363,-3.5685e+05,-32205,
+always buy day-ahead,2.3202e+05,65510,3.5418,1,0.461,2.3879,-1.2245e+05,-48456,0.97464

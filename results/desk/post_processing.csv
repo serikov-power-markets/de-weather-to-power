@@ -1,0 +1,4 @@
+tech,hours,mae_online,mae_post_processed,pinball_10,pinball_90,coverage_10_90,coverage_conformal,pinball_10_conformal,pinball_90_conformal,dm_p_post_against_online
+onshore,13150,1200.8,1240.3,288.76,293.08,0.6946,0.79772,282.4,285.11,0.014611
+offshore,13150,525.39,537.23,130.97,125.72,0.69665,0.78669,130.92,120.24,0.06372
+solar,13150,692.94,704.83,166.94,157.53,0.66403,0.80076,165.64,157.3,0.095143

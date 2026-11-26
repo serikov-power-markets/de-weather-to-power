@@ -1,0 +1,19 @@
+tech,method,mae,bias,against_best_provider_pct,against_tso_pct,dm_p_against_tso
+onshore,equal,1238,30.624,-4.4325,-4.4325,0.010547
+onshore,median,1249.9,23.236,-5.4373,-5.4373,0.0022511
+onshore,best of past,1221,47.546,-3.0033,-3.0033,0.0035071
+onshore,inverse error,1208.1,32.244,-1.9117,-1.9117,0.21459
+onshore,regression,1157.9,-24.695,2.3263,2.3263,0.013325
+onshore,online,1186.6,66.557,-0.097697,-0.097697,0.90876
+offshore,equal,563.45,12.622,-6.3255,-6.3255,0.00050703
+offshore,median,571.15,3.928,-7.779,-7.779,2.9831e-05
+offshore,best of past,536.06,-58.482,-1.1569,-1.1569,0.36261
+offshore,inverse error,549.37,5.666,-3.669,-3.669,0.024248
+offshore,regression,509.67,14.551,3.8225,3.8225,0.0069597
+offshore,online,524.97,-38.792,0.93531,0.93531,0.39684
+solar,equal,724.02,-49.476,0.0081931,0.0081931,0.99852
+solar,median,731.8,-41.601,-1.0659,-1.0659,0.74948
+solar,best of past,744.4,27.282,-2.806,-2.806,0.1551
+solar,inverse error,693.01,-40.051,4.291,4.291,0.13267
+solar,regression,649.52,45.921,10.297,10.297,4.0159e-06
+solar,online,696.61,-5.2796,3.7936,3.7936,0.039887

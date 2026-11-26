@@ -1,0 +1,25 @@
+fault,provider,days,detected_share,mae_without_fault,mae_faulty_feed_used,mae_with_checks,mae_checks_keeping_partial_days,tech
+missing,boosting (ICON+ECMWF),199,1,1261.9,1264.6,1259.4,1259.6,onshore
+stale,boosting (ICON+ECMWF),199,1,1271.1,1956.4,1282.9,1282.9,onshore
+frozen,boosting (ICON+ECMWF),199,1,1243.2,1586.4,1254.6,1254.6,onshore
+scaled,boosting (ICON+ECMWF),199,0.78392,1240.8,1745.2,1269.4,1269.4,onshore
+missing,TSO,199,1,1261.9,1287.2,1343.4,1281.9,onshore
+stale,TSO,199,1,1271.1,2004.6,1349.3,1349.3,onshore
+frozen,TSO,199,1,1243.2,1616.5,1324.4,1324.4,onshore
+scaled,TSO,199,0.65327,1240.8,1747.6,1342.1,1342.1,onshore
+missing,boosting (ICON+ECMWF),199,1,568.99,568.33,567.76,567.68,offshore
+stale,boosting (ICON+ECMWF),199,1,567.27,703.38,571.97,571.97,offshore
+frozen,boosting (ICON+ECMWF),199,1,544.01,632.06,558.9,558.9,offshore
+scaled,boosting (ICON+ECMWF),199,0.35176,588.32,649.73,611.27,611.27,offshore
+missing,TSO,199,1,568.99,582.21,606.68,582.66,offshore
+stale,TSO,199,1,567.27,708.69,603.45,603.45,offshore
+frozen,TSO,199,1,544.01,626.27,583.5,583.5,offshore
+scaled,TSO,199,0.51759,588.32,642.19,639.37,639.37,offshore
+missing,boosting (ICON+ECMWF),199,1,717.08,727.78,736.33,728.64,solar
+stale,boosting (ICON+ECMWF),199,1,705.88,847.96,726.19,726.19,solar
+frozen,boosting (ICON+ECMWF),199,0.98995,712.66,2085.4,723.85,723.85,solar
+scaled,boosting (ICON+ECMWF),199,0.8794,717.05,1121.9,744.24,744.24,solar
+missing,TSO,199,1,717.08,745.37,769.25,743.69,solar
+stale,TSO,199,1,705.88,862.23,774.49,774.49,solar
+frozen,TSO,199,0.93467,712.66,2077,776.32,776.32,solar
+scaled,TSO,199,0.77889,717.05,1113.8,794,794,solar

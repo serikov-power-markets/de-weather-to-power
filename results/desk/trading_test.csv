@@ -1,0 +1,4 @@
+half_spread_eur,pnl_eur,traded_mwh,eur_per_mwh,share_of_hours_traded,hit_rate,daily_sharpe_annualised,max_drawdown_eur,worst_day_eur,best_10_days_share
+0,-2.0223e+05,25050,-8.0731,0.38238,0.50339,-2.7955,-2.0231e+05,-46604,
+1,-2.2728e+05,25050,-9.0731,0.38238,0.49222,-3.1393,-2.2721e+05,-46664,
+3,-2.7738e+05,25050,-11.073,0.38238,0.46507,-3.8236,-2.7729e+05,-46784,
