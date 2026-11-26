@@ -37,6 +37,8 @@ def main() -> None:
         print("netztransparenz", px.shape, px.index.min(), px.index.max(), px.isna().sum().to_dict(), flush=True)
     else:
         print("netztransparenz skipped: NTP_CLIENT_ID / NTP_CLIENT_SECRET not set", flush=True)
+    # written only when everything above has run: an interrupted download is resumed from the cached files next time
+    (RAW / "history_complete").write_text(END + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
