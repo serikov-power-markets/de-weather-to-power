@@ -46,7 +46,7 @@ def rolling(frame: pd.DataFrame, combined: pd.Series, actual: pd.Series, test_st
             part[f"q{int(q * 100)}"] = combined[test] + model.predict(x[test].to_numpy())
         out.append(part)
     res = pd.concat(out)
-    res.values.sort(axis=1)                                  # quantiles must not cross
+    res = pd.DataFrame(np.sort(res.to_numpy(), axis=1), index=res.index, columns=res.columns)  # no crossing
     return res.clip(lower=0)
 
 

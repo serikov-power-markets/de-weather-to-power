@@ -136,8 +136,7 @@ def fit_quantiles(x: pd.DataFrame, y: pd.Series, new: pd.DataFrame, seed: int = 
         model.fit(x[ok].to_numpy(), y[ok].to_numpy())
         out[f"q{int(q * 100)}"] = model.predict(new.to_numpy())
     res = pd.DataFrame(out, index=new.index)
-    res.values.sort(axis=1)
-    return res
+    return pd.DataFrame(np.sort(res.to_numpy(), axis=1), index=res.index, columns=res.columns)  # quantiles must not cross
 
 
 def fill_price_lags(new: pd.DataFrame, price: pd.Series) -> tuple[pd.DataFrame, list[str]]:

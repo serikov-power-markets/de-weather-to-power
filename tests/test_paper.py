@@ -86,6 +86,14 @@ def test_a_day_without_prices_is_replaced_and_noted():
     assert filled.price_lag24.equals(new.price_lag24) and len(notes) == 1
 
 
+def test_price_quantiles_do_not_cross():
+    rng = np.random.default_rng(2)
+    x = pd.DataFrame(rng.normal(size=(300, 3)), columns=["a", "b", "c"])
+    y = pd.Series(x.a * 10 + rng.normal(0, 5, 300))
+    q = paper.fit_quantiles(x, y, x.head(40))
+    assert list(q.columns) == ["q10", "q50", "q90"] and (q.q10 <= q.q50).all() and (q.q50 <= q.q90).all()
+
+
 def test_a_changed_decision_is_detected():
     d = decision()
     h = paper.digest(d)
