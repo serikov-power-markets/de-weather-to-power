@@ -286,7 +286,9 @@ def settle(folder: Path = JOURNAL) -> list[str]:
         series = {n: smard.load_series(n, f"{hours[0]:%Y-%m-%d}", f"{hours[-1]:%Y-%m-%d}", RAW / "smard").reindex(hours)
                   for n in ("price", "onshore", "offshore", "solar")}
         # the running month is not cached: asking again gives the values published since
-        px = netztransparenz.hourly(day, day, RAW / "netztransparenz")["idaep"].reindex(hours)
+        # first and last hour in UTC: on the 1st of a month the delivery day begins in the previous month's file
+        px = netztransparenz.hourly(f"{hours[0]:%Y-%m-%d}", f"{hours[-1]:%Y-%m-%d}",
+                                    RAW / "netztransparenz")["idaep"].reindex(hours)
         if series["price"].isna().any() or px.isna().any():
             continue
         blocks = block_means(pd.DataFrame({"da": series["price"], "id": px}))
@@ -342,12 +344,13 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="wxpower.paper", description=__doc__.splitlines()[0])
     p.add_argument("command", choices=["decide", "settle", "review"])
     p.add_argument("--date")
+    p.add_argument("--folder", type=Path, default=JOURNAL, help="journal directory (default: journal/)")
     args = p.parse_args(argv)
     if args.command == "decide":
-        print(json.dumps(decide(args.date), indent=2))
+        print(json.dumps(decide(args.date, args.folder), indent=2))
     elif args.command == "settle":
-        print("settled:", settle())
-    text = review()
+        print("settled:", settle(args.folder))
+    text = review(args.folder)
     if args.command != "decide":
         print(text)
     return 0

@@ -48,6 +48,32 @@ def test_drawdown_and_review_ignore_late_decisions(tmp_path):
     assert "late, not counted" in text and "Settled days: 2." in text
 
 
+def test_the_first_day_of_a_month_is_settled(tmp_path, monkeypatch):
+    """Delivery on the 1st starts at 23:00 UTC of the previous month, which is in that month's price file."""
+    def csv(url):
+        if "IdAep" not in url:
+            return "Datum;Zeitzone;von;bis;reBAP unterdeckt;reBAP ueberdeckt\n"
+        first, end = url.split("/")[-2:]
+        quarters = pd.date_range(first, end, freq="15min", inclusive="left")
+        return "Datum von;von;Zeitzone;bis;Zeitzone;ID AEP\n" + "".join(
+            f"{t:%Y-%m-%d};{t:%H:%M};UTC;;UTC;50,00\n" for t in quarters)
+
+    def series(name, start, end, cache_dir):
+        index = pd.date_range(start, pd.Timestamp(end) + pd.Timedelta(days=1), freq="h", tz="UTC", inclusive="left")
+        return pd.Series(90.0, index=index)
+
+    def no_forecast(day):
+        raise RuntimeError("no run")
+
+    monkeypatch.setattr(paper.netztransparenz, "_get_csv", csv)
+    monkeypatch.setattr(paper.smard, "load_series", series)
+    monkeypatch.setattr(paper, "own_forecast", no_forecast)
+    monkeypatch.setattr(paper, "RAW", tmp_path / "raw")
+    d = {**decision(), "delivery_date": "2026-02-01"}
+    (tmp_path / "2026-02-01.json").write_text(json.dumps({"decision": d, "sha256": paper.digest(d)}))
+    assert paper.settle(tmp_path) == ["2026-02-01"]
+
+
 def test_a_changed_decision_is_detected():
     d = decision()
     h = paper.digest(d)

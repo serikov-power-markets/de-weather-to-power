@@ -24,6 +24,9 @@ import requests
 TOKEN_URL = "https://identity.netztransparenz.de/users/connect/token"
 BASE = "https://ds.netztransparenz.de/api/v1/data"
 PATHS = {"rebap": "NrvSaldo/reBAP/Qualitaetsgesichert", "idaep": "IdAep"}
+# Days after the end of a month before its file is cached: ID-AEP follows within days, the quality-assured reBAP
+# only in the following month.
+FINAL_AFTER_DAYS = {"rebap": 45, "idaep": 7}
 
 _session = requests.Session()
 _session.headers["User-Agent"] = "de-weather-to-power (research; github.com/serikov-power-markets/de-weather-to-power)"
@@ -86,7 +89,8 @@ def parse_idaep(text: str) -> pd.Series:
 
 
 def load(name: str, start: str, end: str, cache_dir: Path) -> list[str]:
-    """Raw CSV text for every month between start and end, one cached file per month (past months only)."""
+    """Raw CSV text for every month between start and end, one cached file per month, written only once the month
+    has been over long enough to be complete (see FINAL_AFTER_DAYS)."""
     folder = cache_dir / name
     folder.mkdir(parents=True, exist_ok=True)
     parts = []
@@ -97,7 +101,7 @@ def load(name: str, start: str, end: str, cache_dir: Path) -> list[str]:
             text = path.read_text(encoding="utf-8")
         else:
             text = _get_csv(f"{BASE}/{PATHS[name]}/{m0:%Y-%m-%dT%H:%M:%S}/{m1:%Y-%m-%dT%H:%M:%S}")
-            if m1 < pd.Timestamp.now():
+            if m1 + pd.Timedelta(days=FINAL_AFTER_DAYS[name]) < pd.Timestamp.now():
                 path.write_text(text, encoding="utf-8")
             time.sleep(1)
         parts.append(text)

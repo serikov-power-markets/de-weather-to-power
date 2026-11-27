@@ -1,11 +1,24 @@
 name: daily forecast
 
-# Day-ahead run every morning. The data cache, the models and the store are carried between runs in the
-# Actions cache; the first run downloads the history (about one hour, API rate limits).
+# Day-ahead run once every morning. GitHub often starts scheduled runs hours late or not at all, so there are several
+# starts: the first one from 06:00 German time on that finds tomorrow undecided does the work, the others stop at once.
+# The data cache, the models and the store are carried between runs in the Actions cache; the first run downloads the
+# history (about one hour, API rate limits).
 on:
   schedule:
-    - cron: "17 8 * * *"
+    - cron: "13 0 * * *"
+    - cron: "43 1 * * *"
+    - cron: "13 3 * * *"
+    - cron: "43 4 * * *"
+    - cron: "13 6 * * *"
+    - cron: "43 7 * * *"
+    - cron: "13 9 * * *"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Test the journal step on a copy, without writing to the journal"
+        type: boolean
+        default: false
 
 concurrency: daily-forecast
 
@@ -17,58 +30,88 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # the newest commit, including a journal entry written while this run waited
+      - name: Is a run needed?
+        id: gate
+        run: |
+          tomorrow=$(TZ=Europe/Berlin date -d tomorrow +%F)
+          run=yes
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            if [ "$(TZ=Europe/Berlin date +%-H)" -lt 6 ]; then run=no; echo "before 06:00 German time: left to a later start"; fi
+            if [ -f "journal/$tomorrow.json" ]; then run=no; echo "$tomorrow is decided already"; fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
+        if: steps.gate.outputs.run == 'yes'
         with:
           python-version: "3.12"
           cache: pip
       - name: Install
+        if: steps.gate.outputs.run == 'yes'
         run: pip install -e .
       - name: Restore data, models and store
+        if: steps.gate.outputs.run == 'yes'
         uses: actions/cache/restore@v4
         with:
           path: data
           key: forecast-data-${{ github.run_id }}
           restore-keys: forecast-data-
       - name: Download the history unless the cache holds all of it
+        if: steps.gate.outputs.run == 'yes'
         run: test -f data/raw/history_complete || python scripts/download.py
       - name: Forecast tomorrow
+        if: steps.gate.outputs.run == 'yes'
         id: forecast
         run: |
           set +e
           wxpower daily --live
           code=$?
           echo "code=$code" >> "$GITHUB_OUTPUT"
-          if [ "$code" -ge 3 ]; then exit "$code"; fi
+          # 0 published, 2 published with a fallback; anything else, including a crash (1), fails the run
+          if [ "$code" -ne 0 ] && [ "$code" -ne 2 ]; then exit "$code"; fi
       - name: Weekly update for the users of the forecast (Mondays)
-        if: always()
+        if: ${{ !cancelled() && steps.gate.outputs.run == 'yes' }}
         run: |
           if [ "$(date -u +%u)" = "1" ]; then
             wxpower report --start "$(date -u -d '28 days ago' +%F)" --end "$(date -u -d '2 days ago' +%F)"
           fi
       - name: Paper trading journal (needs the repository secrets NTP_CLIENT_ID and NTP_CLIENT_SECRET)
+        if: ${{ !cancelled() && steps.gate.outputs.run == 'yes' }}
         env:
           NTP_CLIENT_ID: ${{ secrets.NTP_CLIENT_ID }}
           NTP_CLIENT_SECRET: ${{ secrets.NTP_CLIENT_SECRET }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           if [ -z "$NTP_CLIENT_ID" ]; then echo "no credentials: journal skipped"; exit 0; fi
+          tomorrow=$(TZ=Europe/Berlin date -d tomorrow +%F)
+          if [ "$DRY_RUN" = "true" ]; then
+            copy="$RUNNER_TEMP/journal"
+            cp -r journal "$copy"
+            rm -f "$copy/$tomorrow.json"
+            python -m wxpower.paper settle --folder "$copy"
+            python -m wxpower.paper decide --folder "$copy"
+            exit 0
+          fi
           python -m wxpower.paper settle || echo "::warning::settlement failed, it is tried again tomorrow"
-          python -m wxpower.paper decide || echo "::warning::no paper decision recorded today"
+          python -m wxpower.paper decide || echo "::warning::no new paper decision"
           python -m wxpower.paper review > /dev/null
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add journal
-          git diff --cached --quiet || (git commit -m "Paper trading journal, $(date -u +%F)" && git push)
+          git diff --cached --quiet || (git commit -m "Paper trading journal, $(date -u +%F)" && git pull --rebase && git push)
+          if [ ! -f "journal/$tomorrow.json" ]; then echo "::error::no paper decision for $tomorrow"; exit 1; fi
       - name: Warn if the run was degraded
         if: steps.forecast.outputs.code == '2'
         run: echo "::warning::forecast published with a fallback, see the report"
       - name: Save data, models and store
-        if: always()
+        if: ${{ always() && steps.gate.outputs.run == 'yes' }}
         uses: actions/cache/save@v4
         with:
           path: data
           key: forecast-data-${{ github.run_id }}
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ always() && steps.gate.outputs.run == 'yes' }}
         with:
           name: forecast-${{ github.run_id }}
           path: |

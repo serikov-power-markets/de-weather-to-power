@@ -52,7 +52,7 @@ def parse_chunk(doc: dict) -> pd.DataFrame:
 
 
 def load_series(name: str, start: str, end: str, cache_dir: Path) -> pd.Series:
-    """Hourly series between start and end (inclusive dates, UTC); full past weeks are cached."""
+    """Hourly series between start and end (inclusive dates, UTC); weeks over for three days are cached."""
     fid = SERIES[name]
     start_ts = pd.Timestamp(start, tz="UTC")
     end_ts = pd.Timestamp(end, tz="UTC") + pd.Timedelta(days=1)
@@ -69,7 +69,8 @@ def load_series(name: str, start: str, end: str, cache_dir: Path) -> pd.Series:
             doc = json.loads(path.read_text(encoding="utf-8"))
         else:
             doc = _get_json(f"{BASE}/{fid}/{REGION}/{fid}_{REGION}_hour_{ts}.json")
-            if t0 + week < pd.Timestamp.now(tz="UTC"):
+            # three days of grace: right after a week has ended its last hours may not be published yet
+            if t0 + week + pd.Timedelta(days=3) < pd.Timestamp.now(tz="UTC"):
                 path.write_text(json.dumps(doc), encoding="utf-8")
             time.sleep(0.2)
         frames.append(parse_chunk(doc))
