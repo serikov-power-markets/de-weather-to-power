@@ -252,7 +252,8 @@ with a daily loss limit records its limits before the day-ahead auction and is s
 simulation: no orders and no money. The scheduled workflow writes it daily once the two netztransparenz credentials are
 stored as repository secrets; `scripts/paper_daily.ps1` does the same on a local machine. GitHub often starts scheduled
 runs hours late or not at all, so the workflow has several starts, and a run that leaves tomorrow without a decision
-fails. A decision recorded after the auction deadline is marked late and not counted. Delivery day 28 November 2026 had
+fails. Where SMARD lacks a price the rule needs (it has none for 21 November 2026), the same hour further back is used
+and the entry says so. A decision recorded after the auction deadline is marked late and not counted. Delivery day 28 November 2026 had
 no decision before the auction: the single scheduled start of the first version did not run in time.
 
 **Limits of v0.5.** One year and a half of data, one weather source pair, a price-taking position of 10 MW against

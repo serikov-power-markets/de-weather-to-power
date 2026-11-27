@@ -74,6 +74,18 @@ def test_the_first_day_of_a_month_is_settled(tmp_path, monkeypatch):
     assert paper.settle(tmp_path) == ["2026-02-01"]
 
 
+def test_a_day_without_prices_is_replaced_and_noted():
+    index = pd.date_range("2026-11-01", periods=24 * 28, freq="h", tz="UTC")
+    price = pd.Series(np.arange(len(index), dtype=float), index=index)
+    hours = index[-24:]
+    price.loc[hours - pd.Timedelta(hours=168)] = np.nan
+    price.loc[hours] = np.nan
+    new = pd.DataFrame({"price_lag24": price.shift(24), "price_lag168": price.shift(168)}).loc[hours]
+    filled, notes = paper.fill_price_lags(new, price)
+    assert list(filled.price_lag168) == list(price.shift(336).loc[hours])
+    assert filled.price_lag24.equals(new.price_lag24) and len(notes) == 1
+
+
 def test_a_changed_decision_is_detected():
     d = decision()
     h = paper.digest(d)

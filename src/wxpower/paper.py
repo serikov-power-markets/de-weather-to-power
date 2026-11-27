@@ -140,6 +140,18 @@ def fit_quantiles(x: pd.DataFrame, y: pd.Series, new: pd.DataFrame, seed: int = 
     return res
 
 
+def fill_price_lags(new: pd.DataFrame, price: pd.Series) -> tuple[pd.DataFrame, list[str]]:
+    """The source can lack a whole day of prices (SMARD has none for 21 November 2026). The same hour further back
+    stands in for a missing price input, and the decision says so."""
+    new, notes = new.copy(), []
+    for column, lag, back in (("price_lag24", 24, 168), ("price_lag168", 168, 336)):
+        missing = new.index[new[column].isna()]
+        if len(missing):
+            new.loc[missing, column] = price.shift(back).reindex(missing)
+            notes.append(f"no price {lag} hours earlier for {len(missing)} hours: price {back} hours earlier used")
+    return new, notes
+
+
 def block_means(frame: pd.DataFrame) -> pd.DataFrame:
     hour = frame.index.tz_convert(TZ).hour
     return pd.DataFrame([frame[(hour >= a) & (hour < b)].mean() for a, b in BLOCKS],
@@ -219,7 +231,8 @@ def decide(day: str | None = None, folder: Path = JOURNAL) -> dict:
     gas = gas_daily()
     x = design(history, gas)
     train = (x.index < hours[0]) & (x.index >= hours[0] - pd.Timedelta(days=365))
-    new = x.loc[hours]
+    new, lag_notes = fill_price_lags(x.loc[hours], history["price"])
+    notes += lag_notes
     if new.isna().any().any():
         raise RuntimeError(f"missing inputs for {day}: {new.columns[new.isna().any()].tolist()}")
     quantiles = fit_quantiles(x[train], history["price"][train], new)
