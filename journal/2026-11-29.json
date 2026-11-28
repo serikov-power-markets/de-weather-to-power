@@ -1,0 +1,84 @@
+{
+  "decision": {
+    "delivery_date": "2026-11-29",
+    "created_at": "2026-11-28T08:41:26+01:00",
+    "late": false,
+    "forecast_run": "2026-11-29_4356abb3",
+    "orders": [
+      {
+        "block": "00-04",
+        "q10": 59.4,
+        "q50": 94.1,
+        "q90": 137.0,
+        "sell_if_at_least": 115.6,
+        "buy_if_at_most": 76.8,
+        "mw": 3.3
+      },
+      {
+        "block": "04-08",
+        "q10": 73.2,
+        "q50": 98.0,
+        "q90": 138.9,
+        "sell_if_at_least": 118.5,
+        "buy_if_at_most": 85.6,
+        "mw": 3.3
+      },
+      {
+        "block": "08-12",
+        "q10": 112.3,
+        "q50": 140.9,
+        "q90": 169.6,
+        "sell_if_at_least": 155.2,
+        "buy_if_at_most": 126.6,
+        "mw": 3.3
+      },
+      {
+        "block": "12-16",
+        "q10": 141.3,
+        "q50": 171.0,
+        "q90": 194.2,
+        "sell_if_at_least": 182.6,
+        "buy_if_at_most": 156.2,
+        "mw": 3.3
+      },
+      {
+        "block": "16-20",
+        "q10": 186.7,
+        "q50": 214.1,
+        "q90": 231.0,
+        "sell_if_at_least": 222.5,
+        "buy_if_at_most": 200.4,
+        "mw": 3.3
+      },
+      {
+        "block": "20-24",
+        "q10": 176.1,
+        "q50": 205.3,
+        "q90": 227.6,
+        "sell_if_at_least": 216.5,
+        "buy_if_at_most": 190.7,
+        "mw": 3.3
+      }
+    ],
+    "risk": {
+      "daily_limit_eur": 5000.0,
+      "loss95_per_mw_eur": 1504,
+      "mw_per_block": 3.3,
+      "drawdown_eur": 0
+    },
+    "model_check_60_days": {
+      "mae_median": 30.51,
+      "coverage_10_90": 0.489,
+      "mae_same_hour_yesterday": 44.09
+    },
+    "rationale": [
+      "Residual load forecast 23.6 GW against 34.3 GW on the same weekday of the last four weeks (-10.7 GW).",
+      "Wind and solar 27.4 GW against 28.9 GW forecast for the day before delivery.",
+      "Day-ahead base price of the day before delivery 191.8 EUR/MWh; gas 83.2 EUR/MWh."
+    ],
+    "notes": [
+      "load forecast for the delivery day not yet published: last week's forecast used"
+    ]
+  },
+  "sha256": "3f1fc10ba7e7b9aa6a2d5927c6d03d8b2b0372154738b46ce709f0abd9335bc5"
+}
