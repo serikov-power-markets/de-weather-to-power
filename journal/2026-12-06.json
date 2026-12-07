@@ -80,5 +80,61 @@
       "load forecast for the delivery day not yet published: last week's forecast used"
     ]
   },
-  "sha256": "19050003226a8dfe76f2bd1ba63e3f42a243641051f5015c58a814e9a1911e2f"
+  "sha256": "19050003226a8dfe76f2bd1ba63e3f42a243641051f5015c58a814e9a1911e2f",
+  "settlement": {
+    "blocks": [
+      {
+        "block": "00-04",
+        "day_ahead": 228.17,
+        "idaep": 250.43,
+        "side": 1,
+        "pnl_eur": -297.76,
+        "inside_band": false
+      },
+      {
+        "block": "04-08",
+        "day_ahead": 221.45,
+        "idaep": 230.35,
+        "side": -1,
+        "pnl_eur": 101.17,
+        "inside_band": true
+      },
+      {
+        "block": "08-12",
+        "day_ahead": 242.01,
+        "idaep": 260.77,
+        "side": -1,
+        "pnl_eur": 227.3,
+        "inside_band": true
+      },
+      {
+        "block": "12-16",
+        "day_ahead": 257.82,
+        "idaep": 326.85,
+        "side": 0,
+        "pnl_eur": -0.0,
+        "inside_band": true
+      },
+      {
+        "block": "16-20",
+        "day_ahead": 321.52,
+        "idaep": 360.58,
+        "side": 0,
+        "pnl_eur": -0.0,
+        "inside_band": true
+      },
+      {
+        "block": "20-24",
+        "day_ahead": 284.54,
+        "idaep": 334.92,
+        "side": 0,
+        "pnl_eur": -0.0,
+        "inside_band": true
+      }
+    ],
+    "pnl_eur": 30.71,
+    "mae_median_blocks": 9.21,
+    "blocks_traded": 3,
+    "wind_solar_error_gw": 1.89
+  }
 }
