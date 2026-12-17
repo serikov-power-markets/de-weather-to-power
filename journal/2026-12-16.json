@@ -81,5 +81,61 @@
       "stop: drawdown 69055 EUR above 15000; review before trading again"
     ]
   },
-  "sha256": "574e254dbd5bfbef75bcf8198b3415ef70cf350c74695686163f52940bc8f496"
+  "sha256": "574e254dbd5bfbef75bcf8198b3415ef70cf350c74695686163f52940bc8f496",
+  "settlement": {
+    "blocks": [
+      {
+        "block": "00-04",
+        "day_ahead": 130.67,
+        "idaep": 98.07,
+        "side": 0,
+        "pnl_eur": 0.0,
+        "inside_band": true
+      },
+      {
+        "block": "04-08",
+        "day_ahead": 137.28,
+        "idaep": 112.4,
+        "side": -1,
+        "pnl_eur": -0.0,
+        "inside_band": false
+      },
+      {
+        "block": "08-12",
+        "day_ahead": 167.06,
+        "idaep": 112.65,
+        "side": -1,
+        "pnl_eur": -0.0,
+        "inside_band": false
+      },
+      {
+        "block": "12-16",
+        "day_ahead": 156.53,
+        "idaep": 109.75,
+        "side": -1,
+        "pnl_eur": -0.0,
+        "inside_band": false
+      },
+      {
+        "block": "16-20",
+        "day_ahead": 178.97,
+        "idaep": 127.59,
+        "side": -1,
+        "pnl_eur": -0.0,
+        "inside_band": false
+      },
+      {
+        "block": "20-24",
+        "day_ahead": 132.94,
+        "idaep": 116.09,
+        "side": -1,
+        "pnl_eur": -0.0,
+        "inside_band": false
+      }
+    ],
+    "pnl_eur": 0.0,
+    "mae_median_blocks": 28.98,
+    "blocks_traded": 5,
+    "wind_solar_error_gw": -3.75
+  }
 }
