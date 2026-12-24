@@ -29,6 +29,14 @@ def test_execution_and_profit():
     assert s["pnl_eur"] == sum(expected) and s["blocks_traded"] == 5
 
 
+def test_blocks_without_volume_are_not_traded():
+    d = decision()
+    for o in d["orders"]:
+        o["mw"] = 0.0
+    s = paper.fill(d, [90.0] * 6, [70.0] * 6)
+    assert s["blocks_traded"] == 0 and s["pnl_eur"] == 0
+
+
 def test_volume_respects_the_daily_limit():
     index = pd.date_range("2025-01-01", periods=24 * 300, freq="h", tz="UTC")
     spread = pd.Series(np.random.default_rng(1).normal(0, 40, len(index)), index=index)

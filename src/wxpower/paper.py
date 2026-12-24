@@ -280,7 +280,12 @@ def fill(decision: dict, day_ahead: pd.Series, idaep: pd.Series) -> dict:
                      "inside_band": bool(order["q10"] <= da <= order["q90"])})
     errors = np.array([r["day_ahead"] - o["q50"] for r, o in zip(rows, decision["orders"])])
     return {"blocks": rows, "pnl_eur": round(float(total), 2), "mae_median_blocks": round(float(np.abs(errors).mean()), 2),
-            "blocks_traded": int(sum(abs(r["side"]) for r in rows))}
+            "blocks_traded": traded_blocks(rows, decision["orders"])}
+
+
+def traded_blocks(rows: list[dict], orders_: list[dict]) -> int:
+    """Blocks with a direction and a volume; with 0 MW (stop rule) nothing is traded."""
+    return int(sum(1 for r, o in zip(rows, orders_) if r["side"] and o["mw"] > 0))
 
 
 def settle(folder: Path = JOURNAL) -> list[str]:
@@ -333,14 +338,16 @@ def review(folder: Path = JOURNAL) -> str:
         if s:
             total += 0.0 if d["late"] else s["pnl_eur"]
             lines.append(f"| {d['delivery_date']} | {d['created_at'][:16]}{late} | {d['risk']['mw_per_block']} | "
-                         f"{s['blocks_traded']} | {s['pnl_eur']:.0f} | {total:.0f} | {s['mae_median_blocks']:.1f} | "
+                         f"{traded_blocks(s['blocks'], d['orders'])} | {s['pnl_eur']:.0f} | {total:.0f} | {s['mae_median_blocks']:.1f} | "
                          f"{s.get('wind_solar_error_gw', '')} |")
         else:
             lines.append(f"| {d['delivery_date']} | {d['created_at'][:16]}{late} | {d['risk']['mw_per_block']} | open |"
                          " | | | |")
-    counted = [e["settlement"] for e in all_ if e.get("settlement") and not e["decision"]["late"]]
+    settled = [e for e in all_ if e.get("settlement") and not e["decision"]["late"]]
+    counted = [e["settlement"] for e in settled]
     if counted:
-        traded = [b for s in counted for b in s["blocks"] if b["side"]]
+        traded = [b for e in settled for b, o in zip(e["settlement"]["blocks"], e["decision"]["orders"])
+                  if b["side"] and o["mw"] > 0]
         wins = sum(b["pnl_eur"] > 0 for b in traded)
         inside = np.mean([b["inside_band"] for s in counted for b in s["blocks"]])
         lines += ["", f"Settled days: {len(counted)}. Blocks traded: {len(traded)}, of which profitable: {wins}. "

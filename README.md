@@ -167,7 +167,7 @@ makes the onshore forecast unusable, so that status needs a person, not only a l
 
 **Limits.** The replay uses forecasts issued about 24 hours ahead from the cached archive; the live job uses the
 latest run of the forecast API, whose lead time is shorter, and its accuracy has not been measured over a period.
-The scheduled workflow starts only once it is on GitHub, and it has not run in production. The Docker image is built
+The scheduled workflow has run daily on GitHub Actions since the end of November 2026 ([journal](journal/README.md)); it is a demonstration, not an operational service. The Docker image is built
 in continuous integration. Event streaming was tried against a single local broker only (Kafka 4.3.2, one node):
 three publications of a day (216 events) and one malformed message left 72 rows from the newest run and one
 rejected message in the second store, and a second run of the same consumer group read nothing.
@@ -255,6 +255,9 @@ runs hours late or not at all, so the workflow has several starts, and a run tha
 fails. Where SMARD lacks a price the rule needs (it has none for 21 November 2026), the same hour further back is used
 and the entry says so. A decision recorded after the auction deadline is marked late and not counted. Delivery day 28 November 2026 had
 no decision before the auction: the single scheduled start of the first version did not run in time.
+The limit sizes the position from the 95th percentile of past losses and does not cap a loss: on 7 December 2026 the
+paper loss was 66 thousand EUR against a limit of 5 thousand, in hours with intraday prices near 3,000 EUR/MWh, and the
+stop rule has kept the volume at zero since 9 December.
 
 **Limits of v0.5.** One year and a half of data, one weather source pair, a price-taking position of 10 MW against
 an index that cannot be dealt at, thresholds and checks chosen on this data; not an operating trading process.
