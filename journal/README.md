@@ -37,5 +37,6 @@ Simulation only: no orders are sent and no money is involved. Rule, risk limit a
 | 2026-12-28 | 2026-12-27T06:37 | 0.0 | 0 | 0 | -55919 | 39.4 |  |
 | 2026-12-29 | 2026-12-28T07:14 | 0.0 | open | | | | |
 | 2026-12-30 | 2026-12-29T07:59 | 0.0 | open | | | | |
+| 2026-12-31 | 2026-12-30T07:10 | 0.0 | open | | | | |
 
 Settled days: 21. Blocks traded: 34, of which profitable: 18. Share of block prices inside the 10-90% band: 37%. Distance below the highest total: 69055 EUR.
