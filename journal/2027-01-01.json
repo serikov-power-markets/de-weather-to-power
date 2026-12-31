@@ -1,0 +1,85 @@
+{
+  "decision": {
+    "delivery_date": "2027-01-01",
+    "created_at": "2026-12-31T07:10:14+01:00",
+    "late": false,
+    "forecast_run": "2027-01-01_bddac462",
+    "orders": [
+      {
+        "block": "00-04",
+        "q10": 5.1,
+        "q50": 9.1,
+        "q90": 16.7,
+        "sell_if_at_least": 12.9,
+        "buy_if_at_most": 7.1,
+        "mw": 0.0
+      },
+      {
+        "block": "04-08",
+        "q10": 3.3,
+        "q50": 6.2,
+        "q90": 18.0,
+        "sell_if_at_least": 12.1,
+        "buy_if_at_most": 4.7,
+        "mw": 0.0
+      },
+      {
+        "block": "08-12",
+        "q10": 11.8,
+        "q50": 32.7,
+        "q90": 60.2,
+        "sell_if_at_least": 46.5,
+        "buy_if_at_most": 22.3,
+        "mw": 0.0
+      },
+      {
+        "block": "12-16",
+        "q10": 58.1,
+        "q50": 71.5,
+        "q90": 96.7,
+        "sell_if_at_least": 84.1,
+        "buy_if_at_most": 64.8,
+        "mw": 0.0
+      },
+      {
+        "block": "16-20",
+        "q10": 92.6,
+        "q50": 99.9,
+        "q90": 121.3,
+        "sell_if_at_least": 110.6,
+        "buy_if_at_most": 96.2,
+        "mw": 0.0
+      },
+      {
+        "block": "20-24",
+        "q10": 81.2,
+        "q50": 87.1,
+        "q90": 111.6,
+        "sell_if_at_least": 99.4,
+        "buy_if_at_most": 84.2,
+        "mw": 0.0
+      }
+    ],
+    "risk": {
+      "daily_limit_eur": 5000.0,
+      "loss95_per_mw_eur": 1557,
+      "mw_per_block": 0.0,
+      "drawdown_eur": 69055
+    },
+    "model_check_60_days": {
+      "mae_median": 34.85,
+      "coverage_10_90": 0.502,
+      "mae_same_hour_yesterday": 51.07
+    },
+    "rationale": [
+      "Residual load forecast 6.3 GW against 37.4 GW on the same weekday of the last four weeks (-31.1 GW).",
+      "Wind and solar 40.8 GW against 39.9 GW forecast for the day before delivery.",
+      "Day-ahead base price of the day before delivery 84.4 EUR/MWh; gas 63.9 EUR/MWh."
+    ],
+    "notes": [
+      "load forecast for the delivery day not yet published: last week's forecast used",
+      "stop: drawdown 69055 EUR above 15000; review before trading again"
+    ]
+  },
+  "sha256": "d46bafff105f53c1acdebb8f76302e14729b78039b9e95f9da8e442c18d9ffd6"
+}
